@@ -187,7 +187,7 @@ function kb(size: number): string {
                               options={STAGES.map((s) => ({ value: s.id, label: s.label }))}
                               onchange={() => onStageChange(state, candidate, prompt)} />
               </div>
-              <p class="error text-sm" role="alert" e:if={state.stageError}>{state.stageError}</p>
+              <Alert variant="danger" description={state.stageError} e:if={state.stageError} />
               <p class="hint" e:if={state.stage === "rejected" && state.rejectionSentAt}>Rejection email sent {shortDate(state.rejectionSentAt!)}</p>
               <Button variant="link" size="sm" e:if={state.stage === "rejected" && !state.rejectionSentAt}
                       onclick={() => openRejectPrompt(prompt, candidate)}>Send rejection email</Button>
