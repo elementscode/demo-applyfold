@@ -11,18 +11,12 @@
   margin: 0;
 }
 
-.jobs-table th,
-.jobs-table td {
-  white-space: nowrap;
-}
-
 .jobs-table .num.is-zero {
   color: var(--ink-dim);
   opacity: 0.6;
 }
 
 .jobs-table .job-title-cell {
-  white-space: normal;
   min-width: 14rem;
 }
 

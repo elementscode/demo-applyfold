@@ -57,7 +57,7 @@ const COUNT_COLUMNS: { key: "applied" | "screen" | "interview" | "offer" | "hire
           <Button href="/hiring/jobs/new" variant="primary">New job</Button>
         </div>
 
-        <Table label="Jobs" class="card jobs-table-wrap">
+        <Table label="Jobs" class="card">
           <table class="jobs-table">
             <thead>
               <tr>
@@ -70,14 +70,14 @@ const COUNT_COLUMNS: { key: "applied" | "screen" | "interview" | "offer" | "hire
             </thead>
             <tbody>
               <tr e:for={job of jobs} e:key={(j) => j.id}>
-                <TableCell class="job-title-cell">
+                <TableCell class="job-title-cell" wrap>
                   <a class="job-title-link" href={`/hiring/jobs/${job.id}`}>{job.title}</a>
                   <div class="job-sub">{job.team} · {job.location}</div>
                 </TableCell>
                 <TableCell class="job-status">
                   <Badge variant={job.status === "open" ? "success" : "neutral"} dot>{job.status === "open" ? "Open" : "Closed"}</Badge>
                 </TableCell>
-                <TableCell e:for={col of COUNT_COLUMNS} align="end" class={["num", job[col.key] === 0 && "is-zero"].filter(Boolean).join(" ")}>
+                <TableCell e:for={col of COUNT_COLUMNS} align="end" class={job[col.key] === 0 ? "num is-zero" : "num"}>
                   <span class="num-label">{col.label}</span>{job[col.key]}
                 </TableCell>
                 <TableCell align="end" class="num"><span class="num-label">Total</span><strong>{job.total}</strong></TableCell>
