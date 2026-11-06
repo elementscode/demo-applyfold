@@ -1,4 +1,6 @@
 import "./style.css";
+import { Avatar } from "@elements/ui/avatar";
+import { Button } from "@elements/ui/button";
 import { redirect } from "@elements/app";
 import { User, signout } from "#app/shared/services/auth";
 import { initials } from "#app/shared/services/hiring";
@@ -26,12 +28,12 @@ function onSignout() {
         </div>
 
         <div class="row hiring-user">
-          <span class="hiring-avatar" aria-hidden="true">{initials(user.name)}</span>
+          <Avatar fallback={initials(user.name)} size="sm" />
           <span class="stack is-xs hiring-user-text">
             <span class="hiring-user-name">{user.name}</span>
             <span class="hiring-user-role">{user.role}</span>
           </span>
-          <button class="is-ghost is-sm" onclick={() => onSignout()}>Sign out</button>
+          <Button variant="ghost" size="sm" class="hiring-signout" onclick={() => onSignout()}>Sign out</Button>
         </div>
       </div>
     </header>
