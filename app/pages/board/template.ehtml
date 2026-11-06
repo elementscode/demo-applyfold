@@ -1,4 +1,11 @@
 import "./style.css";
+import {
+  Kanban, KanbanBoard, KanbanColumn, KanbanItem, KanbanItemMove, KanbanNav, KanbanNavItem, KanbanMoveEvent,
+} from "@elements/ui/kanban";
+import { Avatar } from "@elements/ui/avatar";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Empty } from "@elements/ui/empty";
 import { LiveTable, LiveView, sql, ForbiddenError, ValidationError } from "@elements/app";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { HiringLayout } from "#app/shared/templates/hiring-layout";
@@ -69,72 +76,33 @@ export let applications: LiveTable<Card> = new LiveTable<Card>({
   },
 });
 
-interface DragState {
-  id: string;
-  over: string;
-}
-
 function columnCards(cards: LiveView<Card>, stage: Stage): Card[] {
   return cards.filter((c) => c.stage === stage).sort((a, b) => +new Date(b.movedAt) - +new Date(a.movedAt));
+}
+
+function columnsOf(cards: LiveView<Card>): Record<string, Card[]> {
+  let columns: Record<string, Card[]> = {};
+
+  for (let stage of STAGES) {
+    columns[stage.id] = columnCards(cards, stage.id);
+  }
+
+  return columns;
 }
 
 function isNew(card: Card): boolean {
   return Date.now() - +new Date(card.createdAt) < 60_000;
 }
 
-function onDragStart(e: DragEvent, drag: DragState, card: Card) {
-  drag.id = card.id;
-
-  if (e.dataTransfer) {
-    e.dataTransfer.setData("text/plain", card.id);
-    e.dataTransfer.effectAllowed = "move";
-  }
-}
-
-function onDragEnd(drag: DragState) {
-  drag.id = "";
-  drag.over = "";
-}
-
-function onDragOver(e: DragEvent, drag: DragState, stage: Stage) {
-  if (!drag.id) {
-    return;
-  }
-
+// The board does not write its own value: the move goes to the LiveTable, and
+// the new stage comes back to every open board, this one included.
+function onMove(e: KanbanMoveEvent, cards: LiveView<Card>, prompt: RejectPromptState, job: Job) {
   e.preventDefault();
 
-  if (e.dataTransfer) {
-    e.dataTransfer.dropEffect = "move";
-  }
+  let card = cards.get(e.id);
+  let stage = e.to.column ?? "";
 
-  drag.over = stage;
-}
-
-function onDragLeave(e: DragEvent, drag: DragState, stage: Stage) {
-  let column = e.currentTarget as Element;
-
-  if (drag.over === stage && !column.contains(e.relatedTarget as Node | null)) {
-    drag.over = "";
-  }
-}
-
-function onDrop(e: DragEvent, drag: DragState, stage: Stage, cards: LiveView<Card>, prompt: RejectPromptState, job: Job) {
-  e.preventDefault();
-
-  let card = cards.get(drag.id);
-  drag.id = "";
-  drag.over = "";
-
-  if (card) {
-    moveCard(card, stage, cards, prompt, job);
-  }
-}
-
-// The touch path: a phone moves a card with its select instead of a drag.
-function onMoveSelect(e: Event, card: Card, cards: LiveView<Card>, prompt: RejectPromptState, job: Job) {
-  let stage = (e.target as HTMLSelectElement).value;
-
-  if (isStage(stage)) {
+  if (card && isStage(stage)) {
     moveCard(card, stage, cards, prompt, job);
   }
 }
@@ -145,6 +113,7 @@ function moveCard(card: Card, stage: Stage, cards: LiveView<Card>, prompt: Rejec
   }
 
   if (stage === "rejected" && !card.rejectionSentAt) {
+    prompt.open = true;
     prompt.applicationId = card.id;
     prompt.name = card.name;
     prompt.email = card.email;
@@ -167,9 +136,7 @@ function onRejectionSent(cards: LiveView<Card>, prompt: RejectPromptState, at: D
   user: User,
   job: Job,
   cards: LiveView<Card>,
-  private drag: DragState = { id: "", over: "" },
   private prompt: RejectPromptState = emptyRejectPrompt(),
-  private shown: Stage = "applied",
 )>
   <head>
     <title>{job.title} pipeline · applyfold</title>
@@ -184,75 +151,56 @@ function onRejectionSent(cards: LiveView<Card>, prompt: RejectPromptState, at: D
             <h1>{job.title}</h1>
             <div class="cluster is-sm board-sub">
               <span>{job.team} · {job.location}</span>
-              <span class={["pill", job.status === "open" ? "is-success" : ""]}>{job.status === "open" ? "Open" : "Closed"}</span>
+              <Badge variant={job.status === "open" ? "success" : "outline"}>{job.status === "open" ? "Open" : "Closed"}</Badge>
               <span class="row live-dot">Live</span>
             </div>
           </div>
           <div class="cluster is-sm">
-            <a href={`/jobs/${job.id}`} class="button is-ghost is-sm" target="_blank" rel="noopener">View posting</a>
-            <a href={`/hiring/jobs/${job.id}/edit`} class="button is-sm">Edit job</a>
+            <Button href={`/jobs/${job.id}`} variant="ghost" size="sm" attrs={{ target: "_blank", rel: "noopener" }}>View posting</Button>
+            <Button href={`/hiring/jobs/${job.id}/edit`} size="sm">Edit job</Button>
           </div>
         </div>
 
-        <p class="hint">{cards.length} candidates.<span class="board-hint-drag"> Drag a card to move it between stages.</span><span class="board-hint-touch"> Pick a stage above, and move a candidate with the menu under their card.</span></p>
+        <p class="hint">{cards.length} candidates.<span class="board-hint-drag"> Drag a card to move it between stages.</span><span class="board-hint-touch"> Pick a stage above, and move a candidate with the arrows on their card.</span></p>
 
-        <div class="tab-list board-switcher" role="tablist" aria-label="Stages">
-          <button e:for={stage of STAGES}
-                  role="tab"
-                  class={["tab", shown === stage.id && "is-active"]}
-                  aria-selected={shown === stage.id}
-                  onclick={() => shown = stage.id}>
-            {stage.label} <span class="board-count">{columnCards(cards, stage.id).length}</span>
-          </button>
-        </div>
-
-        <div class="board">
-          <section e:for={stage of STAGES}
-                   class={["board-column", drag.over === stage.id && "is-over", shown === stage.id && "is-current"]}
-                   aria-label={stage.label}
-                   ondragover={(e) => onDragOver(e, drag, stage.id)}
-                   ondragleave={(e) => onDragLeave(e, drag, stage.id)}
-                   ondrop={(e) => onDrop(e, drag, stage.id, cards, prompt, job)}>
-            <header class="board-column-head">
-              <span class="board-column-title">{stage.label}</span>
-              <span class="board-count">{columnCards(cards, stage.id).length}</span>
-            </header>
-
-            <div class="board-cards">
-              <div e:for={card of columnCards(cards, stage.id)}>
-                <a href={`/hiring/candidates/${card.id}`}
-                   class={["board-card", drag.id === card.id && "is-dragging", isNew(card) && "is-new"]}
-                   draggable="true"
-                   ondragstart={(e) => onDragStart(e, drag, card)}
-                   ondragend={() => onDragEnd(drag)}>
-                  <div class="card-top">
-                    <span class="card-avatar" aria-hidden="true">{initials(card.name)}</span>
+        <Kanban value={columnsOf(cards)} label="Stages" class="board"
+                onMove={(e) => onMove(e, cards, prompt, job)}>
+          <KanbanNav label="Stages">
+            <KanbanNavItem e:for={stage of STAGES} e:key={(s) => s.id} value={stage.id}>
+              {stage.label} <span class="board-count">{columnCards(cards, stage.id).length}</span>
+            </KanbanNavItem>
+          </KanbanNav>
+          <KanbanBoard>
+            <KanbanColumn e:for={stage of STAGES} e:key={(s) => s.id}
+                          value={stage.id} title={stage.label} count={columnCards(cards, stage.id).length}>
+              <KanbanItem e:for={card of columnCards(cards, stage.id)} e:key={(c) => c.id}
+                          value={card.id} label={card.name} asHandle
+                          class={["board-card", isNew(card) && "is-new"].filter(Boolean).join(" ")}>
+                <div class="board-card-body">
+                <a href={`/hiring/candidates/${card.id}`} class="board-card-link">
+                  <span class="card-top">
+                    <Avatar fallback={initials(card.name)} size="sm" />
                     <span class="card-name">{card.name}</span>
-                  </div>
-                  <div class="cluster card-meta">
-                    <span>Applied {daysAgo(card.createdAt)}</span>
-                    <span class="pill is-accent" e:if={isNew(card)}>New</span>
-                    <span class="pill" e:if={card.scoreCount > 0} title="Average scorecard rating out of 4">
-                      ★ {card.avgScore?.toFixed(1)} · {card.scoreCount}
-                    </span>
-                    <span class="pill" e:if={card.rejectionSentAt}>Rejection sent</span>
-                  </div>
-                  <div class="card-people" e:if={card.interviewers}>Interviewers: {card.interviewers}</div>
+                  </span>
                 </a>
+                <div class="cluster card-meta">
+                  <span>Applied {daysAgo(card.createdAt)}</span>
+                  <Badge variant="accent" e:if={isNew(card)}>New</Badge>
+                  <Badge variant="outline" e:if={card.scoreCount > 0} attrs={{ title: "Average scorecard rating out of 4" }}>
+                    ★ {card.avgScore?.toFixed(1)} · {card.scoreCount}
+                  </Badge>
+                  <Badge variant="outline" e:if={card.rejectionSentAt}>Rejection sent</Badge>
+                </div>
+                <div class="card-people" e:if={card.interviewers}>Interviewers: {card.interviewers}</div>
+                </div>
+                <KanbanItemMove />
+              </KanbanItem>
 
-                <select class="board-card-move is-sm"
-                        aria-label={`Move ${card.name} to a stage`}
-                        onchange={(e) => onMoveSelect(e, card, cards, prompt, job)}>
-                  <option e:for={s of STAGES} value={s.id} selected={s.id === card.stage}>
-                    {s.id === card.stage ? `In ${s.label}` : `Move to ${s.label}`}
-                  </option>
-                </select>
-              </div>
-
-              <div class="board-empty" e:if={columnCards(cards, stage.id).length === 0}>Drop here</div>
-            </div>
-          </section>
-        </div>
+              <Empty slot="footer" variant="outline" class="board-empty" description="Drop here"
+                     e:if={columnCards(cards, stage.id).length === 0} />
+            </KanbanColumn>
+          </KanbanBoard>
+        </Kanban>
       </div>
 
       <RejectPrompt {prompt} onSent={(at) => onRejectionSent(cards, prompt, at)} />
