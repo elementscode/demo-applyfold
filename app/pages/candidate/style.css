@@ -12,18 +12,6 @@
   font-size: var(--text-3xl);
 }
 
-.cand-avatar {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent-deep);
-  font-weight: var(--weight-semibold);
-}
-
 .cand-sub {
   color: var(--ink-dim);
   font-size: var(--text-sm);
@@ -31,11 +19,6 @@
 
 .stage-control {
   gap: var(--space-2);
-}
-
-.stage-control select {
-  width: auto;
-  min-width: 10rem;
 }
 
 .cand-layout {
@@ -82,18 +65,6 @@
   background: var(--bg-muted);
 }
 
-.card-head-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.card-head-row h2 {
-  margin: 0;
-  font-size: var(--text-md);
-}
-
 .people {
   display: flex;
   flex-wrap: wrap;
@@ -108,19 +79,6 @@
   border: 1px solid var(--rule);
   border-radius: 999px;
   font-size: var(--text-sm);
-}
-
-.person-chip button {
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  border-radius: 50%;
-  line-height: 1;
-}
-
-.assign-form select {
-  flex: 1;
-  min-width: 0;
 }
 
 .scorecard {
@@ -213,26 +171,15 @@
   font-size: var(--text-xs);
 }
 
-.segmented {
+.rate-group {
   display: grid;
+  width: 100%;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: var(--space-1);
+  grid-auto-columns: minmax(0, 1fr);
 }
 
-.segmented button {
-  min-width: 0;
-  padding-inline: var(--space-1);
-}
-
-.segmented button.is-active {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.segmented.is-rec button {
-  font-size: var(--text-xs);
+.cand-empty {
+  padding-block: var(--space-6);
 }
 
 .note {
@@ -249,12 +196,6 @@
   margin: var(--space-1) 0 0;
   white-space: pre-wrap;
   font-size: var(--text-sm);
-}
-
-.empty-line {
-  color: var(--ink-dim);
-  font-size: var(--text-sm);
-  margin: 0;
 }
 
 @media (max-width: 60rem) {

@@ -6,19 +6,21 @@ export type Recommendation = "strong_no" | "no" | "yes" | "strong_yes";
 
 export type Criterion = "skills" | "communication" | "ownership";
 
+import type { BadgeVariant } from "@elements/ui/badge";
+
 export interface StageInfo {
   id: Stage;
   label: string;
-  intent: string;
+  intent: BadgeVariant;
 }
 
 export const STAGES: StageInfo[] = [
-  { id: "applied", label: "Applied", intent: "" },
-  { id: "screen", label: "Screen", intent: "is-info" },
-  { id: "interview", label: "Interview", intent: "is-accent" },
-  { id: "offer", label: "Offer", intent: "is-warning" },
-  { id: "hired", label: "Hired", intent: "is-success" },
-  { id: "rejected", label: "Rejected", intent: "is-danger" },
+  { id: "applied", label: "Applied", intent: "outline" },
+  { id: "screen", label: "Screen", intent: "info" },
+  { id: "interview", label: "Interview", intent: "accent" },
+  { id: "offer", label: "Offer", intent: "warning" },
+  { id: "hired", label: "Hired", intent: "success" },
+  { id: "rejected", label: "Rejected", intent: "danger" },
 ];
 
 export const CRITERIA: { id: Criterion; label: string; hint: string }[] = [
@@ -27,11 +29,11 @@ export const CRITERIA: { id: Criterion; label: string; hint: string }[] = [
   { id: "ownership", label: "Ownership", hint: "Drives outcomes without being chased" },
 ];
 
-export const RECOMMENDATIONS: { id: Recommendation; label: string; intent: string }[] = [
-  { id: "strong_no", label: "Strong no", intent: "is-danger" },
-  { id: "no", label: "No", intent: "is-warning" },
-  { id: "yes", label: "Yes", intent: "is-info" },
-  { id: "strong_yes", label: "Strong yes", intent: "is-success" },
+export const RECOMMENDATIONS: { id: Recommendation; label: string; intent: BadgeVariant }[] = [
+  { id: "strong_no", label: "Strong no", intent: "danger" },
+  { id: "no", label: "No", intent: "warning" },
+  { id: "yes", label: "Yes", intent: "info" },
+  { id: "strong_yes", label: "Strong yes", intent: "success" },
 ];
 
 export function stageInfo(id: string): StageInfo {

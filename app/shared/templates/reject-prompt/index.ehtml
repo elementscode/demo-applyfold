@@ -1,7 +1,13 @@
 import "./style.css";
+import {
+  AlertDialog, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
+} from "@elements/ui/alert-dialog";
+import { Alert } from "@elements/ui/alert";
 import { sendRejection } from "#app/shared/services/candidates";
 
 export interface RejectPromptState {
+  open: boolean;
   applicationId: string;
   name: string;
   email: string;
@@ -11,16 +17,18 @@ export interface RejectPromptState {
 }
 
 export function emptyRejectPrompt(): RejectPromptState {
-  return { applicationId: "", name: "", email: "", jobTitle: "", sending: false, error: "" };
+  return { open: false, applicationId: "", name: "", email: "", jobTitle: "", sending: false, error: "" };
 }
 
-function onSend(prompt: RejectPromptState, onSent: (at: Date) => void) {
+function onSend(e: MouseEvent, prompt: RejectPromptState, onSent: (at: Date) => void) {
+  // The dialog stays open until the email has gone, so an error shows in it.
+  e.preventDefault();
   prompt.sending = true;
 
   try {
     let at = sendRejection(prompt.applicationId);
     onSent(at);
-    prompt.applicationId = "";
+    prompt.open = false;
     prompt.error = "";
   } catch (err: any) {
     prompt.error = err.message;
@@ -29,43 +37,30 @@ function onSend(prompt: RejectPromptState, onSent: (at: Date) => void) {
   }
 }
 
-function onKeydown(e: KeyboardEvent, prompt: RejectPromptState) {
-  if (e.key === "Escape") {
-    prompt.applicationId = "";
-  }
-}
-
 /** Offered right after a candidate moves to rejected. The move itself has already happened. */
 <RejectPrompt (prompt: RejectPromptState, onSent: (at: Date) => void = () => {})>
-  <div class="reject-backdrop" e:if={prompt.applicationId} onkeydown={(e) => onKeydown(e, prompt)}>
-    <div class="card reject-dialog" role="dialog" aria-modal="true" aria-labelledby="reject-title">
-      <div class="card-head">
-        <h2 id="reject-title" class="text-lg">Send {prompt.name.split(" ")[0]} a rejection email?</h2>
-      </div>
-      <div class="card-body stack">
-        <p>
-          {prompt.name} is now in <strong>Rejected</strong>. We can let them know with a
-          short, kind note sent to <strong>{prompt.email}</strong>.
-        </p>
-        <div class="reject-preview stack is-sm">
-          <p><strong>Your application for {prompt.jobTitle}</strong></p>
-          <p>
-            Thank you for the time you put into applying… we have decided not to move
-            forward with your application. This was a hard decision, and it is not a
-            judgment of your ability…
-          </p>
-        </div>
-        <p class="error" role="alert" e:if={prompt.error}>{prompt.error}</p>
-      </div>
-      <div class="card-foot row reject-actions">
-        <button class="is-ghost" onclick={() => prompt.applicationId = ""}>Not now</button>
-        <button class={["is-primary", prompt.sending && "is-loading"]}
-                disabled={prompt.sending}
-                focus={true}
-                onclick={() => onSend(prompt, onSent)}>
-          Send rejection email
-        </button>
-      </div>
+  <AlertDialog open={prompt.open} initialFocus="[data-alert-dialog-action]">
+    <AlertDialogHeader>
+      <AlertDialogTitle>Send {prompt.name.split(" ")[0]} a rejection email?</AlertDialogTitle>
+      <AlertDialogDescription>
+        {prompt.name} is now in <strong>Rejected</strong>. We can let them know with a
+        short, kind note sent to <strong>{prompt.email}</strong>.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+    <div class="reject-preview stack is-sm">
+      <p><strong>Your application for {prompt.jobTitle}</strong></p>
+      <p>
+        Thank you for the time you put into applying… we have decided not to move
+        forward with your application. This was a hard decision, and it is not a
+        judgment of your ability…
+      </p>
     </div>
-  </div>
+    <Alert variant="danger" description={prompt.error} e:if={prompt.error} />
+    <AlertDialogFooter>
+      <AlertDialogCancel>Not now</AlertDialogCancel>
+      <AlertDialogAction loading={prompt.sending} onclick={(e) => onSend(e, prompt, onSent)}>
+        Send rejection email
+      </AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialog>
 </RejectPrompt>

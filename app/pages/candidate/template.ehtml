@@ -1,4 +1,16 @@
 import "./style.css";
+import { Avatar } from "@elements/ui/avatar";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Card, CardAction, CardContent } from "@elements/ui/card";
+import { Empty } from "@elements/ui/empty";
+import { Field } from "@elements/ui/field";
+import { Alert } from "@elements/ui/alert";
+import { Icon } from "@elements/ui/icon";
+import { Label } from "@elements/ui/label";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Textarea } from "@elements/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@elements/ui/toggle-group";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { HiringLayout } from "#app/shared/templates/hiring-layout";
 import { RejectPrompt, RejectPromptState, emptyRejectPrompt } from "#app/shared/templates/reject-prompt";
@@ -15,6 +27,7 @@ import {
 
 interface PageState {
   stage: string;
+  stagePick: string;
   stageError: string;
   rejectionSentAt: Date | null;
   notes: Note[];
@@ -33,6 +46,7 @@ function initialState(user: User, candidate: Candidate, notes: Note[], scorecard
 
   return {
     stage: candidate.stage,
+    stagePick: candidate.stage,
     stageError: "",
     rejectionSentAt: candidate.rejectionSentAt,
     notes,
@@ -54,26 +68,30 @@ function initialState(user: User, candidate: Candidate, notes: Note[], scorecard
   };
 }
 
-function onStageChange(e: Event, state: PageState, candidate: Candidate, prompt: RejectPromptState) {
-  let stage = (e.target as HTMLSelectElement).value as Stage;
-  let previous = state.stage;
-  state.stage = stage;
+function onStageChange(state: PageState, candidate: Candidate, prompt: RejectPromptState) {
+  let stage = state.stagePick as Stage;
 
   try {
     setStage(candidate.id, stage);
+    state.stage = stage;
     state.stageError = "";
 
     if (stage === "rejected" && !state.rejectionSentAt) {
-      prompt.applicationId = candidate.id;
-      prompt.name = candidate.name;
-      prompt.email = candidate.email;
-      prompt.jobTitle = candidate.jobTitle;
-      prompt.error = "";
+      openRejectPrompt(prompt, candidate);
     }
   } catch (err: any) {
-    state.stage = previous;
+    state.stagePick = state.stage;
     state.stageError = err.message;
   }
+}
+
+function openRejectPrompt(prompt: RejectPromptState, candidate: Candidate) {
+  prompt.open = true;
+  prompt.applicationId = candidate.id;
+  prompt.name = candidate.name;
+  prompt.email = candidate.email;
+  prompt.jobTitle = candidate.jobTitle;
+  prompt.error = "";
 }
 
 function onNoteSubmit(state: PageState, candidate: Candidate) {
@@ -97,13 +115,13 @@ function onScoreSubmit(state: PageState) {
   }
 }
 
-function onRate(state: PageState, criterion: Criterion, score: number) {
-  state.form[criterion] = score;
+function onRate(state: PageState, criterion: Criterion, score: string) {
+  state.form[criterion] = Number(score) || 0;
   state.scoreSaved = false;
 }
 
-function onRecommend(state: PageState, recommendation: Recommendation) {
-  state.form.recommendation = recommendation;
+function onRecommend(state: PageState, recommendation: string) {
+  state.form.recommendation = recommendation as Recommendation;
   state.scoreSaved = false;
 }
 
@@ -155,7 +173,7 @@ function kb(size: number): string {
 
           <div class="row cand-head">
             <div class="row gap-4">
-              <span class="cand-avatar" aria-hidden="true">{initials(candidate.name)}</span>
+              <Avatar fallback={initials(candidate.name)} size="lg" class="cand-avatar" />
               <div class="stack is-xs">
                 <h1>{candidate.name}</h1>
                 <p class="cand-sub">{candidate.jobTitle} · applied {shortDate(candidate.createdAt)} ({daysAgo(candidate.createdAt)})</p>
@@ -164,25 +182,24 @@ function kb(size: number): string {
 
             <div class="stack is-xs" e:if={user.role === "admin"}>
               <div class="row stage-control">
-                <label for="stage" class="text-sm">Stage</label>
-                <select id="stage" value={state.stage} onchange={(e) => onStageChange(e, state, candidate, prompt)}>
-                  <option e:for={s of STAGES} value={s.id}>{s.label}</option>
-                </select>
+                <Label attrs={{ for: "stage" }}>Stage</Label>
+                <NativeSelect value={state.stagePick} attrs={{ id: "stage" }}
+                              options={STAGES.map((s) => ({ value: s.id, label: s.label }))}
+                              onchange={() => onStageChange(state, candidate, prompt)} />
               </div>
-              <p class="error text-sm" e:if={state.stageError}>{state.stageError}</p>
+              <p class="error text-sm" role="alert" e:if={state.stageError}>{state.stageError}</p>
               <p class="hint" e:if={state.stage === "rejected" && state.rejectionSentAt}>Rejection email sent {shortDate(state.rejectionSentAt!)}</p>
-              <button class="is-sm is-ghost" e:if={state.stage === "rejected" && !state.rejectionSentAt}
-                      onclick={() => prompt.applicationId = candidate.id}>Send rejection email</button>
+              <Button variant="link" size="sm" e:if={state.stage === "rejected" && !state.rejectionSentAt}
+                      onclick={() => openRejectPrompt(prompt, candidate)}>Send rejection email</Button>
             </div>
-            <span e:else class={["pill", stageInfo(state.stage).intent]}>{stageInfo(state.stage).label}</span>
+            <Badge e:else variant={stageInfo(state.stage).intent}>{stageInfo(state.stage).label}</Badge>
           </div>
         </div>
 
         <div class="cand-layout">
           <div class="stack is-lg">
-            <section class="card">
-              <div class="card-head card-head-row"><h2>Application</h2></div>
-              <div class="card-body stack is-lg">
+            <Card title="Application" level={2}>
+              <CardContent class="stack is-lg">
                 <dl class="contact-list">
                   <dt>Email</dt>
                   <dd><a href={`mailto:${candidate.email}`}>{candidate.email}</a></dd>
@@ -193,52 +210,51 @@ function kb(size: number): string {
                   <p class="answer-question">{candidate.question}</p>
                   <p class="answer-body">{candidate.answer}</p>
                 </div>
-              </div>
-            </section>
+              </CardContent>
+            </Card>
 
-            <section class="card">
-              <div class="card-head card-head-row">
-                <h2>Resume</h2>
-                <a class="button is-sm is-ghost" href={`/hiring/candidates/${candidate.id}/resume`} target="_blank" rel="noopener">
+            <Card title="Resume" level={2}>
+              <CardAction slot="action">
+                <Button variant="ghost" size="sm" href={`/hiring/candidates/${candidate.id}/resume`}
+                        attrs={{ target: "_blank", rel: "noopener" }}>
                   Open PDF · {kb(candidate.resumeSize)}
-                </a>
-              </div>
+                </Button>
+              </CardAction>
               <iframe class="resume-frame" src={`/hiring/candidates/${candidate.id}/resume#view=FitH&toolbar=0`} title={`Resume of ${candidate.name}`}></iframe>
-            </section>
+            </Card>
           </div>
 
           <div class="stack is-lg">
-            <section class="card" e:if={user.role === "admin"}>
-              <div class="card-head card-head-row"><h2>Interviewers</h2></div>
-              <div class="card-body stack is-md">
+            <Card title="Interviewers" level={2} e:if={user.role === "admin"}>
+              <CardContent class="stack is-md">
                 <div class="people" e:if={state.assignees.length > 0}>
                   <span class="person-chip" e:for={p of state.assignees}>
                     {p.name}
-                    <button class="is-ghost is-sm" aria-label={`Remove ${p.name}`} onclick={() => onUnassign(state, candidate, p)}>×</button>
+                    <Button variant="ghost" size="xs" icon round label={`Remove ${p.name}`} onclick={() => onUnassign(state, candidate, p)}>
+                      <Icon name="x" />
+                    </Button>
                   </span>
                 </div>
-                <p class="empty-line" e:else>No one assigned. Interviewers only see candidates assigned to them.</p>
+                <Empty e:else variant="muted" class="cand-empty" description="No one assigned. Interviewers only see candidates assigned to them." />
 
                 <form class="row gap-2 assign-form" onsubmit={() => onAssign(state, candidate)}>
-                  <select value={state.assignPick} aria-label="Interviewer to assign" class="is-sm">
-                    <option value="">Assign someone…</option>
-                    <option e:for={p of people.filter((p) => !state.assignees.some((a) => a.id === p.id))} value={p.id}>{p.name}</option>
-                  </select>
-                  <button type="submit" class="is-sm" disabled={!state.assignPick}>Assign</button>
+                  <NativeSelect value={state.assignPick} size="sm" block placeholder="Assign someone…"
+                                attrs={{ "aria-label": "Interviewer to assign" }}
+                                options={people.filter((p) => !state.assignees.some((a) => a.id === p.id)).map((p) => ({ value: p.id, label: p.name }))} />
+                  <Button type="submit" size="sm" disabled={!state.assignPick}>Assign</Button>
                 </form>
-              </div>
-            </section>
+              </CardContent>
+            </Card>
 
-            <section class="card">
-              <div class="card-head card-head-row">
-                <h2>Scorecards</h2>
-                <span class="pill" e:if={state.scorecards.length > 0}>{state.scorecards.length}</span>
-              </div>
-              <div class="card-body">
+            <Card title="Scorecards" level={2}>
+              <CardAction slot="action" e:if={state.scorecards.length > 0}>
+                <Badge variant="outline">{state.scorecards.length}</Badge>
+              </CardAction>
+              <CardContent>
                 <div class="scorecard" e:for={s of state.scorecards}>
                   <div class="scorecard-head">
                     <span class="scorecard-name">{s.interviewerId === user.id ? "You" : s.interviewerName}</span>
-                    <span class={["pill", recommendationInfo(s.recommendation).intent]}>{recommendationInfo(s.recommendation).label}</span>
+                    <Badge variant={recommendationInfo(s.recommendation).intent}>{recommendationInfo(s.recommendation).label}</Badge>
                   </div>
                   <div class="score-rows">
                     <div class="score-row" e:for={c of CRITERIA}>
@@ -250,62 +266,57 @@ function kb(size: number): string {
                   <p class="scorecard-comments" e:if={s.comments}>{s.comments}</p>
                   <p class="note-meta">Average {average(s)} · {shortDate(s.updatedAt)}</p>
                 </div>
-                <p class="empty-line" e:if={state.scorecards.length === 0}>No scorecards yet.</p>
-              </div>
-            </section>
+                <Empty variant="muted" class="cand-empty" description="No scorecards yet." e:if={state.scorecards.length === 0} />
+              </CardContent>
+            </Card>
 
-            <section class="card" id="scorecard">
-              <div class="card-head card-head-row">
-                <h2>{state.scorecards.some((s) => s.interviewerId === user.id) ? "Your scorecard" : "Add your scorecard"}</h2>
-              </div>
-              <div class="card-body">
+            <Card level={2} attrs={{ id: "scorecard" }}
+                  title={state.scorecards.some((s) => s.interviewerId === user.id) ? "Your scorecard" : "Add your scorecard"}>
+              <CardContent>
                 <form class="stack is-lg" onsubmit={() => onScoreSubmit(state)}>
-                  <div class="rate-field" e:for={c of CRITERIA} role="group" aria-label={c.label}>
+                  <div class="rate-field" e:for={c of CRITERIA}>
                     <div class="rate-label">
                       <strong>{c.label}</strong>
                       <span class="rate-hint">{c.hint}</span>
                     </div>
-                    <div class="segmented">
-                      <button type="button" e:for={n of [1, 2, 3, 4]}
-                              class={["is-sm", state.form[c.id] === n && "is-active"]}
-                              aria-pressed={state.form[c.id] === n}
-                              onclick={() => onRate(state, c.id, n)}>{n}</button>
-                    </div>
+                    <ToggleGroup class="rate-group" variant="outline" size="sm" spacing={1} label={c.label}
+                                 value={state.form[c.id] ? String(state.form[c.id]) : ""}
+                                 onValueChange={(v) => onRate(state, c.id, v)}>
+                      <ToggleGroupItem e:for={n of ["1", "2", "3", "4"]} value={n}>{n}</ToggleGroupItem>
+                    </ToggleGroup>
                   </div>
 
-                  <div class="rate-field" role="group" aria-label="Recommendation">
+                  <div class="rate-field">
                     <div class="rate-label"><strong>Recommendation</strong></div>
-                    <div class="segmented is-rec">
-                      <button type="button" e:for={r of RECOMMENDATIONS}
-                              class={["is-sm", state.form.recommendation === r.id && "is-active"]}
-                              aria-pressed={state.form.recommendation === r.id}
-                              onclick={() => onRecommend(state, r.id)}>{r.label}</button>
-                    </div>
+                    <ToggleGroup class="rate-group is-rec" variant="outline" size="sm" spacing={1} label="Recommendation"
+                                 value={state.form.recommendation}
+                                 onValueChange={(v) => onRecommend(state, v)}>
+                      <ToggleGroupItem e:for={r of RECOMMENDATIONS} value={r.id}>{r.label}</ToggleGroupItem>
+                    </ToggleGroup>
                   </div>
 
-                  <div class="field">
-                    <label for="score-comments">Notes for the team</label>
-                    <textarea id="score-comments" rows={3} value={state.form.comments}
-                              placeholder="What stood out, and what would you probe next?"></textarea>
-                  </div>
+                  <Field label="Notes for the team">
+                    <Textarea rows={3} value={state.form.comments}
+                              placeholder="What stood out, and what would you probe next?" />
+                  </Field>
 
-                  <p class="error" role="alert" e:if={state.scoreError}>{state.scoreError}</p>
+                  <Alert variant="danger" description={state.scoreError} e:if={state.scoreError} />
 
                   <div class="row gap-3">
-                    <button type="submit" class="is-primary">Save scorecard</button>
-                    <span class="hint" e:if={state.scoreSaved}>Saved</span>
+                    <Button type="submit" variant="primary">Save scorecard</Button>
+                    <span class="hint" role="status" e:if={state.scoreSaved}>Saved</span>
                   </div>
                 </form>
-              </div>
-            </section>
+              </CardContent>
+            </Card>
 
-            <section class="card">
-              <div class="card-head card-head-row"><h2>Notes</h2></div>
-              <div class="card-body stack is-md">
+            <Card title="Notes" level={2}>
+              <CardContent class="stack is-md">
                 <form class="stack is-sm" onsubmit={() => onNoteSubmit(state, candidate)}>
-                  <textarea rows={3} value={state.noteDraft} aria-label="New note" placeholder="Add a note for the hiring team"></textarea>
-                  <p class="error" e:if={state.noteError}>{state.noteError}</p>
-                  <div><button type="submit" class="is-sm" disabled={!state.noteDraft.trim()}>Add note</button></div>
+                  <Field error={state.noteError}>
+                    <Textarea rows={3} value={state.noteDraft} attrs={{ "aria-label": "New note" }} placeholder="Add a note for the hiring team" />
+                  </Field>
+                  <div><Button type="submit" size="sm" disabled={!state.noteDraft.trim()}>Add note</Button></div>
                 </form>
 
                 <div>
@@ -313,10 +324,10 @@ function kb(size: number): string {
                     <div class="note-meta">{n.authorName} · {shortDate(n.createdAt)}</div>
                     <p class="note-body">{n.body}</p>
                   </div>
-                  <p class="empty-line" e:if={state.notes.length === 0}>No notes yet.</p>
+                  <Empty variant="muted" class="cand-empty" description="No notes yet." e:if={state.notes.length === 0} />
                 </div>
-              </div>
-            </section>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>
