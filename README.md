@@ -6,6 +6,8 @@
 
 A careers page with PDF resume uploads, a drag-and-drop pipeline board for each job, and interview scorecards, all live.
 
+Applyfold uses the `dashboard` theme from @elements/ui.
+
 [Run this app on your machine](https://elements.dev/demos/01a0f3be-aac0-7295-8f51-ea54afb37bfb). Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want.
 
 ## How it's built
