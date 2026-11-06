@@ -151,7 +151,7 @@ function onRejectionSent(cards: LiveView<Card>, prompt: RejectPromptState, at: D
             <h1>{job.title}</h1>
             <div class="cluster is-sm board-sub">
               <span>{job.team} · {job.location}</span>
-              <Badge variant={job.status === "open" ? "success" : "outline"}>{job.status === "open" ? "Open" : "Closed"}</Badge>
+              <Badge variant={job.status === "open" ? "success" : "neutral"}>{job.status === "open" ? "Open" : "Closed"}</Badge>
               <span class="row live-dot">Live</span>
             </div>
           </div>
@@ -186,10 +186,10 @@ function onRejectionSent(cards: LiveView<Card>, prompt: RejectPromptState, at: D
                 <div class="cluster card-meta">
                   <span>Applied {daysAgo(card.createdAt)}</span>
                   <Badge variant="accent" e:if={isNew(card)}>New</Badge>
-                  <Badge variant="outline" e:if={card.scoreCount > 0} attrs={{ title: "Average scorecard rating out of 4" }}>
+                  <Badge variant="neutral" e:if={card.scoreCount > 0} attrs={{ title: "Average scorecard rating out of 4" }}>
                     ★ {card.avgScore?.toFixed(1)} · {card.scoreCount}
                   </Badge>
-                  <Badge variant="outline" e:if={card.rejectionSentAt}>Rejection sent</Badge>
+                  <Badge variant="neutral" e:if={card.rejectionSentAt}>Rejection sent</Badge>
                 </div>
                 <div class="card-people" e:if={card.interviewers}>Interviewers: {card.interviewers}</div>
                 </div>

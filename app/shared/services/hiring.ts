@@ -15,7 +15,7 @@ export interface StageInfo {
 }
 
 export const STAGES: StageInfo[] = [
-  { id: "applied", label: "Applied", intent: "outline" },
+  { id: "applied", label: "Applied", intent: "neutral" },
   { id: "screen", label: "Screen", intent: "info" },
   { id: "interview", label: "Interview", intent: "accent" },
   { id: "offer", label: "Offer", intent: "warning" },

@@ -75,7 +75,7 @@ const COUNT_COLUMNS: { key: "applied" | "screen" | "interview" | "offer" | "hire
                   <div class="job-sub">{job.team} · {job.location}</div>
                 </TableCell>
                 <TableCell class="job-status">
-                  <Badge variant={job.status === "open" ? "success" : "outline"} dot>{job.status === "open" ? "Open" : "Closed"}</Badge>
+                  <Badge variant={job.status === "open" ? "success" : "neutral"} dot>{job.status === "open" ? "Open" : "Closed"}</Badge>
                 </TableCell>
                 <TableCell e:for={col of COUNT_COLUMNS} align="end" class={["num", job[col.key] === 0 && "is-zero"].filter(Boolean).join(" ")}>
                   <span class="num-label">{col.label}</span>{job[col.key]}

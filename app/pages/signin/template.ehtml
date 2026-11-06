@@ -95,7 +95,7 @@ function onPick(form: SigninForm, login: DemoLogin) {
                   <span class="demo-login-name">{login.name}</span>
                   <span class="demo-login-email">{login.email}</span>
                 </span>
-                <Badge variant={login.role === "Admin" ? "accent" : "outline"}>{login.role}</Badge>
+                <Badge variant={login.role === "Admin" ? "accent" : "neutral"}>{login.role}</Badge>
               </button>
             </div>
           </section>

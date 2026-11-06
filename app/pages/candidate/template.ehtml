@@ -248,7 +248,7 @@ function kb(size: number): string {
 
             <Card title="Scorecards" level={2}>
               <CardAction slot="action" e:if={state.scorecards.length > 0}>
-                <Badge variant="outline">{state.scorecards.length}</Badge>
+                <Badge variant="neutral">{state.scorecards.length}</Badge>
               </CardAction>
               <CardContent>
                 <div class="scorecard" e:for={s of state.scorecards}>
