@@ -1,4 +1,11 @@
 import "./style.css";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@elements/ui/tabs";
+import { Textarea } from "@elements/ui/textarea";
 import { raw } from "@elements/app";
 import { marked } from "marked";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
@@ -53,62 +60,52 @@ function preview(markdown: string): string {
         </div>
 
         <form class="is-grid" onsubmit={() => onSubmit(editor)}>
-          <p class="error field is-full" role="alert" e:if={editor.errors.form}>{editor.errors.form}</p>
+          <Alert variant="danger" class="is-full" description={editor.errors.form} e:if={editor.errors.form} />
 
-          <div class="field is-full">
-            <label for="title">Title</label>
-            <input id="title" value={editor.form.title} class={editor.errors.title && "is-error"} placeholder="Senior Backend Engineer">
-            <p class="error" e:if={editor.errors.title}>{editor.errors.title}</p>
-          </div>
+          <Field label="Title" class="is-full" error={editor.errors.title ?? ""}>
+            <Input value={editor.form.title} placeholder="Senior Backend Engineer" />
+          </Field>
 
-          <div class="field">
-            <label for="team">Team</label>
-            <select id="team" value={editor.form.team}>
-              <option e:for={t of TEAMS} value={t}>{t}</option>
-            </select>
-          </div>
+          <Field label="Team">
+            <NativeSelect value={editor.form.team} block options={TEAMS.map((t) => ({ value: t, label: t }))} />
+          </Field>
 
-          <div class="field">
-            <label for="location">Location</label>
-            <input id="location" value={editor.form.location} class={editor.errors.location && "is-error"} placeholder="Remote, US or EU">
-            <p class="error" e:if={editor.errors.location}>{editor.errors.location}</p>
-          </div>
+          <Field label="Location" error={editor.errors.location ?? ""}>
+            <Input value={editor.form.location} placeholder="Remote, US or EU" />
+          </Field>
 
-          <div class="field is-full">
-            <label for="status">Status</label>
-            <select id="status" value={editor.form.status}>
+          <Field label="Status" class="is-full">
+            <NativeSelect value={editor.form.status} block>
               <option value="open">Open: listed on the careers page and accepting applications</option>
               <option value="closed">Closed: hidden from the careers page</option>
-            </select>
-          </div>
+            </NativeSelect>
+          </Field>
 
-          <div class="field is-full">
-            <label for="question">Application question</label>
-            <input id="question" value={editor.form.question} class={editor.errors.question && "is-error"}>
-            <p class="error" e:if={editor.errors.question}>{editor.errors.question}</p>
-            <p class="hint" e:else>Every applicant answers this in a few sentences.</p>
-          </div>
+          <Field label="Application question" class="is-full" error={editor.errors.question ?? ""}
+                 description="Every applicant answers this in a few sentences.">
+            <Input value={editor.form.question} />
+          </Field>
 
-          <div class="field is-full">
-            <label for="description">Description</label>
-            <div class="tabs">
-              <div class="tab-list">
-                <button type="button" class={["tab", editor.tab === "write" && "is-active"]} onclick={() => editor.tab = "write"}>Write</button>
-                <button type="button" class={["tab", editor.tab === "preview" && "is-active"]} onclick={() => editor.tab = "preview"}>Preview</button>
-              </div>
-              <div class="tab-panel">
-                <textarea e:if={editor.tab === "write"} id="description" class="is-markdown" value={editor.form.description}></textarea>
-                <div e:else class="md-preview prose">{raw(preview(editor.form.description))}</div>
-              </div>
-            </div>
-            <p class="hint">Markdown: ## for headings, - for lists, **bold**.</p>
-          </div>
+          <Field label="Description" class="is-full" description="Markdown: ## for headings, - for lists, **bold**.">
+            <Tabs value={editor.tab}>
+              <TabsList label="Description">
+                <TabsTrigger value="write">Write</TabsTrigger>
+                <TabsTrigger value="preview">Preview</TabsTrigger>
+              </TabsList>
+              <TabsContent value="write">
+                <Textarea class="is-markdown" rows={14} value={editor.form.description} />
+              </TabsContent>
+              <TabsContent value="preview">
+                <div class="md-preview prose">{raw(preview(editor.form.description))}</div>
+              </TabsContent>
+            </Tabs>
+          </Field>
 
           <div class="field is-full">
             <div class="row job-edit-actions">
-              <button type="submit" class={["is-primary", editor.saving && "is-loading"]} disabled={editor.saving}>
+              <Button type="submit" variant="primary" loading={editor.saving}>
                 {initial.id ? "Save changes" : "Create job"}
-              </button>
+              </Button>
               <a href={`/jobs/${initial.id}`} target="_blank" rel="noopener" class="link-muted text-sm" e:if={initial.id}>View public posting</a>
             </div>
           </div>
