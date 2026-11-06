@@ -1,4 +1,7 @@
 import "./style.css";
+import { Alert } from "@elements/ui/alert";
+import { Icon } from "@elements/ui/icon";
+import { Item, ItemGroup, ItemContent, ItemTitle, ItemDescription, ItemActions } from "@elements/ui/item";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { CareersLayout } from "#app/shared/templates/careers-layout";
 import { TeamJobs } from "#app/shared/services/jobs";
@@ -28,22 +31,18 @@ import { COMPANY } from "#app/shared/services/hiring";
 
           <div class="team-group stack is-sm" e:for={group of teams} id={group.team}>
             <h2>{group.team}</h2>
-            <div class="job-list">
-              <a class="job-row" e:for={job of group.jobs} href={`/jobs/${job.id}`}>
-                <div class="stack is-xs">
-                  <span class="job-row-title">{job.title}</span>
-                  <span class="job-row-meta">{job.location}</span>
-                </div>
-                <svg class="job-row-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="M4 10h11M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </a>
-            </div>
+            <ItemGroup class="job-list" label={group.team}>
+              <Item class="job-row" e:for={job of group.jobs} e:key={(j) => j.id} href={`/jobs/${job.id}`}>
+                <ItemContent>
+                  <ItemTitle class="job-row-title">{job.title}</ItemTitle>
+                  <ItemDescription>{job.location}</ItemDescription>
+                </ItemContent>
+                <ItemActions><Icon name="arrow-right" size={20} class="job-row-arrow" /></ItemActions>
+              </Item>
+            </ItemGroup>
           </div>
 
-          <div class="callout" e:if={count === 0}>
-            <p>No open roles right now. Check back soon.</p>
-          </div>
+          <Alert role="none" e:if={count === 0} description="No open roles right now. Check back soon." />
         </section>
       </div>
     </CareersLayout>
