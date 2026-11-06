@@ -34,7 +34,7 @@
 
 /* Six stages share the width of a desktop screen, and scroll below that. */
 .board {
-  --kanban-column-width: max(12.25rem, calc((100% - 5 * var(--surface-gap)) / 6));
+  --kanban-column-width: 12.25rem;
 }
 
 .board-card-body {

@@ -170,28 +170,28 @@ function onRejectionSent(cards: LiveView<Card>, prompt: RejectPromptState, at: D
               {stage.label} <span class="board-count">{columnCards(cards, stage.id).length}</span>
             </KanbanNavItem>
           </KanbanNav>
-          <KanbanBoard>
+          <KanbanBoard fill>
             <KanbanColumn e:for={stage of STAGES} e:key={(s) => s.id}
                           value={stage.id} title={stage.label} count={columnCards(cards, stage.id).length}>
               <KanbanItem e:for={card of columnCards(cards, stage.id)} e:key={(c) => c.id}
                           value={card.id} label={card.name} asHandle
-                          class={["board-card", isNew(card) && "is-new"].filter(Boolean).join(" ")}>
+                          class={isNew(card) ? "board-card is-new" : "board-card"}>
                 <div class="board-card-body">
-                <a href={`/hiring/candidates/${card.id}`} class="board-card-link">
-                  <span class="card-top">
-                    <Avatar fallback={initials(card.name)} size="sm" />
-                    <span class="card-name">{card.name}</span>
-                  </span>
-                </a>
-                <div class="cluster card-meta">
-                  <span>Applied {daysAgo(card.createdAt)}</span>
-                  <Badge variant="accent" e:if={isNew(card)}>New</Badge>
-                  <Badge variant="neutral" e:if={card.scoreCount > 0} attrs={{ title: "Average scorecard rating out of 4" }}>
-                    ★ {card.avgScore?.toFixed(1)} · {card.scoreCount}
-                  </Badge>
-                  <Badge variant="neutral" e:if={card.rejectionSentAt}>Rejection sent</Badge>
-                </div>
-                <div class="card-people" e:if={card.interviewers}>Interviewers: {card.interviewers}</div>
+                  <a href={`/hiring/candidates/${card.id}`} class="board-card-link">
+                    <span class="card-top">
+                      <Avatar fallback={initials(card.name)} size="sm" />
+                      <span class="card-name">{card.name}</span>
+                    </span>
+                  </a>
+                  <div class="cluster card-meta">
+                    <span>Applied {daysAgo(card.createdAt)}</span>
+                    <Badge variant="accent" e:if={isNew(card)}>New</Badge>
+                    <Badge variant="neutral" e:if={card.scoreCount > 0} attrs={{ title: "Average scorecard rating out of 4" }}>
+                      ★ {card.avgScore?.toFixed(1)} · {card.scoreCount}
+                    </Badge>
+                    <Badge variant="neutral" e:if={card.rejectionSentAt}>Rejection sent</Badge>
+                  </div>
+                  <div class="card-people" e:if={card.interviewers}>Interviewers: {card.interviewers}</div>
                 </div>
                 <KanbanItemMove />
               </KanbanItem>
