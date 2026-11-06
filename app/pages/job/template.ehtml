@@ -20,7 +20,7 @@ export interface ApplyForm {
   email: string;
   phone: string;
   answer: string;
-  resume: File | undefined;
+  resume: File[];
 }
 
 interface Apply {
@@ -66,11 +66,13 @@ export function apply(form: ApplyForm): string {
     errors.phone = ["Enter a phone number we can reach you on."];
   }
 
-  if (!form.resume) {
+  let resume = form.resume[0];
+
+  if (!resume) {
     errors.resume = ["Attach your resume as a PDF."];
-  } else if (form.resume.size > MAX_RESUME_BYTES) {
+  } else if (resume.size > MAX_RESUME_BYTES) {
     errors.resume = ["Your resume must be under 5 MB."];
-  } else if (!isPdf(form.resume)) {
+  } else if (!isPdf(resume)) {
     errors.resume = ["Your resume must be a PDF."];
   }
 
@@ -83,8 +85,6 @@ export function apply(form: ApplyForm): string {
   if (Object.keys(errors).length > 0) {
     throw new ValidationError(errors);
   }
-
-  let resume = form.resume!;
 
   sql(`
     insert into applications (jobId, name, email, phone, answer, resumeName, resumeSize, resumeData)
@@ -128,7 +128,7 @@ function firstErrors(errors?: Record<string, string[]>): Record<string, string> 
 }
 
 function emptyForm(jobId: string): ApplyForm {
-  return { jobId, name: "", email: "", phone: "", answer: "", resume: undefined };
+  return { jobId, name: "", email: "", phone: "", answer: "", resume: [] };
 }
 
 <html lang="en" class="page-job" (
@@ -197,14 +197,10 @@ function emptyForm(jobId: string): ApplyForm {
                     <Input name="phone" type="tel" value={state.form.phone} required attrs={{ autocomplete: "tel" }} />
                   </Field>
 
-                  <div class="field">
-                    <label for="apply-resume">Resume (PDF)</label>
-                    <input id="apply-resume" name="resume" type="file" accept="application/pdf,.pdf"
-                           class={state.errors.resume && "is-error"}
-                           value={state.form.resume} required>
-                    <p class="error" e:if={state.errors.resume}>{state.errors.resume}</p>
-                    <p class="hint" e:else>PDF, up to 5 MB.</p>
-                  </div>
+                  <Field label="Resume (PDF)" description="PDF, up to 5 MB." error={state.errors.resume ?? ""}>
+                    <Input name="resume" type="file" files={state.form.resume} required
+                           attrs={{ accept: "application/pdf,.pdf" }} />
+                  </Field>
 
                   <Field label={job.question} class="is-full apply-question" error={state.errors.answer ?? ""}
                          description="A few honest sentences beat a polished essay.">

@@ -9,7 +9,7 @@ function form(jobId: string, overrides: Partial<ApplyForm> = {}): ApplyForm {
     email: " Rosa@Example.com ",
     phone: "+1 303 555 0100",
     answer: "I rebuilt a flaky CI pipeline.",
-    resume: file("rosa.pdf", "application/pdf", pdfBytes()),
+    resume: [file("rosa.pdf", "application/pdf", pdfBytes())],
     ...overrides,
   };
 }
@@ -41,7 +41,7 @@ test("apply", async () => {
   test("rejects a file that is not a PDF, whatever it claims to be", async () => {
     let jobId = makeJob();
     let html = new TextEncoder().encode("<script>alert(1)</script>");
-    let errors = await errorsOf(() => apply(form(jobId, { resume: file("cv.pdf", "application/pdf", html) })));
+    let errors = await errorsOf(() => apply(form(jobId, { resume: [file("cv.pdf", "application/pdf", html)] })));
 
     equal(errors.resume, ["Your resume must be a PDF."]);
     equal(sql(`select 1 from applications where jobId = ${jobId}`).all().length, 0);
@@ -49,7 +49,7 @@ test("apply", async () => {
 
   test("requires every field", async () => {
     let jobId = makeJob();
-    let errors = await errorsOf(() => apply(form(jobId, { name: " ", email: "nope", phone: "12", answer: "", resume: undefined })));
+    let errors = await errorsOf(() => apply(form(jobId, { name: " ", email: "nope", phone: "12", answer: "", resume: [] })));
 
     equal(Object.keys(errors).sort(), ["answer", "email", "name", "phone", "resume"]);
   });
