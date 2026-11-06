@@ -182,7 +182,7 @@ function kb(size: number): string {
 
             <div class="stack is-xs" e:if={user.role === "admin"}>
               <div class="row stage-control">
-                <Label attrs={{ for: "stage" }}>Stage</Label>
+                <Label htmlFor="stage">Stage</Label>
                 <NativeSelect value={state.stagePick} attrs={{ id: "stage" }}
                               options={STAGES.map((s) => ({ value: s.id, label: s.label }))}
                               onchange={() => onStageChange(state, candidate, prompt)} />
