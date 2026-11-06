@@ -51,10 +51,6 @@
   font-size: var(--text-sm);
 }
 
-.hiring-signout {
-  white-space: nowrap;
-}
-
 .hiring-user-name {
   line-height: 1.2;
 }
@@ -78,15 +74,11 @@
   .hiring-bar-inner > .row:first-child {
     gap: var(--space-3);
   }
-}
 
-@media (max-width: 40rem) {
   .hiring-main {
     padding-block: var(--space-5) var(--space-10);
   }
-}
 
-@media (max-width: 40rem) {
   .hiring-nav a:not(.hiring-careers),
   .hiring-brand {
     display: inline-flex;

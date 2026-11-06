@@ -33,7 +33,7 @@ function onSignout() {
             <span class="hiring-user-name">{user.name}</span>
             <span class="hiring-user-role">{user.role}</span>
           </span>
-          <Button variant="ghost" size="sm" class="hiring-signout" onclick={() => onSignout()}>Sign out</Button>
+          <Button variant="ghost" size="sm" onclick={() => onSignout()}>Sign out</Button>
         </div>
       </div>
     </header>
