@@ -50,9 +50,8 @@
   scroll-margin-top: var(--space-6);
 }
 
-.apply-question {
+.apply-question .field-label {
   font-weight: var(--weight-medium);
-  color: var(--ink);
 }
 
 .apply-done {
