@@ -1,4 +1,4 @@
-import { test, equal, assert, sql } from "@elements/app";
+import { test, equal, assert, db } from "@elements/app";
 import { makeJob, file, pdfBytes } from "#app/shared/testing/fixtures";
 import { apply, ApplyForm } from "./template";
 
@@ -31,9 +31,9 @@ test("apply", async () => {
 
     equal(sentTo, "rosa@example.com");
 
-    let row = sql<{ name: string; stage: string; resumeName: string }>(`
+    let row = db.query<{ name: string; stage: string; resumeName: string }>`
       select name, stage::text as stage, resumeName from applications where jobId = ${jobId}
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     equal(row, { name: "Rosa Delgado", stage: "applied", resumeName: "rosa.pdf" });
   });
@@ -44,7 +44,7 @@ test("apply", async () => {
     let errors = await errorsOf(() => apply(form(jobId, { resume: [file("cv.pdf", "application/pdf", html)] })));
 
     equal(errors.resume, ["Your resume must be a PDF."]);
-    equal(sql(`select 1 from applications where jobId = ${jobId}`).all().length, 0);
+    equal(db.query`select 1 from applications where jobId = ${jobId}`.all().length, 0);
   });
 
   test("requires every field", async () => {

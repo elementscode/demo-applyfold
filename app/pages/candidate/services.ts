@@ -1,4 +1,4 @@
-import { sql, ValidationError } from "@elements/app";
+import { ValidationError, db } from "@elements/app";
 import { adminOrThrow, applicationAccessOrThrow } from "#app/shared/services/auth";
 import { CRITERIA, RECOMMENDATIONS, Recommendation } from "#app/shared/services/hiring";
 
@@ -52,48 +52,48 @@ export interface ScorecardForm {
 }
 
 export function getCandidate(id: string): Candidate {
-  return sql<Candidate>(`
+  return db.query<Candidate>`
     select a.id, a.jobId, j.title as jobTitle, j.question, a.name, a.email, a.phone, a.answer,
            a.resumeName, a.resumeSize, a.stage::text as stage, a.createdAt, a.rejectionSentAt
       from applications a
       join jobs j on j.id = a.jobId
      where a.id = ${id}
-  `).firstOrThrow("candidate not found");
+  `.firstOrThrow("candidate not found");
 }
 
 export function listNotes(applicationId: string): Note[] {
-  return sql<Note>(`
+  return db.query<Note>`
     select n.id, n.body, u.name as authorName, n.createdAt
       from notes n
       join users u on u.id = n.authorId
      where n.applicationId = ${applicationId}
      order by n.createdAt desc
-  `).all();
+  `.all();
 }
 
 export function listScorecards(applicationId: string): Scorecard[] {
-  return sql<Scorecard>(`
+  return db.query<Scorecard>`
     select s.id, s.interviewerId, u.name as interviewerName, s.skills, s.communication, s.ownership,
            s.recommendation::text as recommendation, s.comments, s.updatedAt
       from scorecards s
       join users u on u.id = s.interviewerId
      where s.applicationId = ${applicationId}
      order by s.updatedAt
-  `).all();
+  `.all();
 }
 
 export function listAssignees(applicationId: string): Person[] {
-  return sql<Person>(`
+  return db.query<Person>`
     select u.id, u.name
       from assignments x
       join users u on u.id = x.userId
      where x.applicationId = ${applicationId}
      order by u.name
-  `).all();
+  `.all();
 }
 
 export function listInterviewers(): Person[] {
-  return sql<Person>(`select id, name from users order by role, name`).all();
+  return db.query<Person>`select id, name from users order by role, name`.all();
 }
 
 /** @rpc */
@@ -105,7 +105,7 @@ export function addNote(applicationId: string, body: string): Note[] {
     throw new ValidationError("Write a note first.");
   }
 
-  sql(`insert into notes (applicationId, authorId, body) values (${applicationId}, ${user.id}, ${text})`);
+  db.query`insert into notes (applicationId, authorId, body) values (${applicationId}, ${user.id}, ${text})`;
 
   return listNotes(applicationId);
 }
@@ -126,7 +126,7 @@ export function saveScorecard(form: ScorecardForm): Scorecard[] {
     throw new ValidationError("Choose a recommendation.");
   }
 
-  sql(`
+  db.query`
     insert into scorecards (applicationId, interviewerId, skills, communication, ownership, recommendation, comments)
          values (${form.applicationId}, ${user.id}, ${form.skills}, ${form.communication}, ${form.ownership},
                  ${form.recommendation}, ${form.comments.trim()})
@@ -136,7 +136,7 @@ export function saveScorecard(form: ScorecardForm): Scorecard[] {
            ownership = excluded.ownership,
            recommendation = excluded.recommendation,
            comments = excluded.comments
-  `);
+  `;
 
   return listScorecards(form.applicationId);
 }
@@ -149,10 +149,10 @@ export function assign(applicationId: string, userId: string): Person[] {
     throw new ValidationError("Choose someone to assign.");
   }
 
-  sql(`
+  db.query`
     insert into assignments (applicationId, userId) values (${applicationId}, ${userId})
     on conflict (applicationId, userId) do nothing
-  `);
+  `;
 
   return listAssignees(applicationId);
 }
@@ -161,7 +161,7 @@ export function assign(applicationId: string, userId: string): Person[] {
 export function unassign(applicationId: string, userId: string): Person[] {
   adminOrThrow();
 
-  sql(`delete from assignments where applicationId = ${applicationId} and userId = ${userId}`);
+  db.query`delete from assignments where applicationId = ${applicationId} and userId = ${userId}`;
 
   return listAssignees(applicationId);
 }

@@ -1,4 +1,4 @@
-import { Request, Response, sql } from "@elements/app";
+import { Request, Response, db } from "@elements/app";
 import { applicationAccessOrThrow } from "#app/shared/services/auth";
 
 interface Resume {
@@ -9,9 +9,9 @@ interface Resume {
 export default function serveResume(req: Request, res: Response) {
   applicationAccessOrThrow(req.params.id);
 
-  let resume = sql<Resume>(`
+  let resume = db.query<Resume>`
     select resumeName, resumeData from applications where id = ${req.params.id}
-  `).firstOrThrow("resume not found");
+  `.firstOrThrow("resume not found");
 
   // The apply rpc only stores files that start with the PDF signature, so
   // this type is a fact about the bytes rather than what the uploader said.

@@ -1,4 +1,4 @@
-import { sql, redirect, FieldErrors, ValidationError } from "@elements/app";
+import { redirect, FieldErrors, ValidationError, db } from "@elements/app";
 import { adminOrThrow } from "#app/shared/services/auth";
 
 export interface JobForm {
@@ -14,10 +14,10 @@ export interface JobForm {
 export const TEAMS = ["Engineering", "Design", "Product", "Customer Success", "Sales", "Marketing", "Operations", "People"];
 
 export function loadJobForm(id: string): JobForm {
-  return sql<JobForm>(`
+  return db.query<JobForm>`
     select id, title, team, location, status::text as status, question, description
       from jobs where id = ${id}
-  `).firstOrThrow("job not found");
+  `.firstOrThrow("job not found");
 }
 
 export function emptyJobForm(): JobForm {
@@ -69,18 +69,18 @@ export function saveJob(form: JobForm) {
   let id = form.id;
 
   if (id) {
-    sql(`
+    db.query`
       update jobs
          set title = ${title}, team = ${team}, location = ${location},
              status = ${form.status}, question = ${question}, description = ${form.description}
        where id = ${id}
-    `);
+    `;
   } else {
-    id = sql<{ id: string }>(`
+    id = db.query<{ id: string }>`
       insert into jobs (title, team, location, status, question, description)
            values (${title}, ${team}, ${location}, ${form.status}, ${question}, ${form.description})
       returning id
-    `).firstOrThrow().id;
+    `.firstOrThrow().id;
   }
 
   redirect(`/hiring/jobs/${id}`);

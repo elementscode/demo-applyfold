@@ -1,4 +1,4 @@
-import { test, equal, assert, sql } from "@elements/app";
+import { test, equal, assert, db } from "@elements/app";
 import { makeUser, makeJob, loginAs } from "#app/shared/testing/fixtures";
 import { saveJob, loadJobForm, emptyJobForm } from "./services";
 
@@ -34,6 +34,6 @@ test("job editor", async () => {
     let err = await attempt(() => saveJob({ ...loadJobForm(id), title: "Hacked" }));
 
     assert(err !== undefined, "expected a refusal");
-    equal(sql<{ title: string }>(`select title from jobs where id = ${id}`).firstOrThrow().title, "Test Engineer");
+    equal(db.query<{ title: string }>`select title from jobs where id = ${id}`.firstOrThrow().title, "Test Engineer");
   });
 });

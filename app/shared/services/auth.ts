@@ -1,4 +1,4 @@
-import { sql, session, redirect, AuthError, ForbiddenError } from "@elements/app";
+import { session, redirect, AuthError, ForbiddenError, db } from "@elements/app";
 
 export interface User {
   id: string;
@@ -15,11 +15,11 @@ export function signin(email: string, password: string) {
     throw new AuthError("Enter your email and password.");
   }
 
-  let user = sql<User>(`
+  let user = db.query<User>`
     select id, email, name, role from users
      where email = ${address}
        and passwordHash = crypt(${password}, passwordHash)
-  `).first();
+  `.first();
 
   if (!user) {
     throw new AuthError("That email and password do not match.");
@@ -40,7 +40,7 @@ export function currentUser(): User | undefined {
     return undefined;
   }
 
-  return sql<User>(`select id, email, name, role from users where id = ${userId}`).first();
+  return db.query<User>`select id, email, name, role from users where id = ${userId}`.first();
 }
 
 /** For page routes: a visitor who is not signed in is sent to sign in. */
@@ -89,9 +89,9 @@ export function adminOrThrow(): User {
 }
 
 export function isAssigned(applicationId: string, userId: string): boolean {
-  return !sql(`
+  return !db.query`
     select 1 from assignments where applicationId = ${applicationId} and userId = ${userId}
-  `).empty();
+  `.empty();
 }
 
 /** Admins see every candidate; an interviewer sees only the ones assigned to them. */

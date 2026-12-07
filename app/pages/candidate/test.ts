@@ -1,4 +1,4 @@
-import { test, equal, assert, sql } from "@elements/app";
+import { test, equal, assert, db } from "@elements/app";
 import { makeUser, makeJob, makeApplication, assignTo, loginAs } from "#app/shared/testing/fixtures";
 import { setStage, sendRejection } from "#app/shared/services/candidates";
 import { saveScorecard, addNote, assign, ScorecardForm } from "./services";
@@ -70,7 +70,7 @@ test("candidate", async () => {
     setStage(id, "rejected");
     sendRejection(id);
 
-    let row = sql<{ sent: boolean }>(`select rejectionSentAt is not null as sent from applications where id = ${id}`).firstOrThrow();
+    let row = db.query<{ sent: boolean }>`select rejectionSentAt is not null as sent from applications where id = ${id}`.firstOrThrow();
     equal(row.sent, true);
   });
 });

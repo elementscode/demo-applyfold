@@ -1,4 +1,4 @@
-import { sql, email, ValidationError, NotFoundError } from "@elements/app";
+import { email, ValidationError, NotFoundError, db } from "@elements/app";
 import { adminOrThrow } from "#app/shared/services/auth";
 import { STAGES, Stage } from "#app/shared/services/hiring";
 import RejectionEmail from "#app/emails/rejection";
@@ -15,23 +15,23 @@ export function setStage(applicationId: string, stage: Stage) {
     throw new ValidationError("Unknown stage.");
   }
 
-  sql(`
+  db.query`
     update applications
        set stage = ${stage}, movedAt = now()
      where id = ${applicationId} and stage <> ${stage}
-  `);
+  `;
 }
 
 /** @rpc */
 export function sendRejection(applicationId: string): Date {
   adminOrThrow();
 
-  let app = sql<{ name: string; email: string; stage: string; jobTitle: string }>(`
+  let app = db.query<{ name: string; email: string; stage: string; jobTitle: string }>`
     select a.name, a.email, a.stage, j.title as jobTitle
       from applications a
       join jobs j on j.id = a.jobId
      where a.id = ${applicationId}
-  `).first();
+  `.first();
 
   if (!app) {
     throw new NotFoundError("Candidate not found.");
@@ -47,8 +47,8 @@ export function sendRejection(applicationId: string): Date {
     body: new RejectionEmail({ name: app.name, jobTitle: app.jobTitle }),
   });
 
-  return sql<{ rejectionSentAt: Date }>(`
+  return db.query<{ rejectionSentAt: Date }>`
     update applications set rejectionSentAt = now() where id = ${applicationId}
     returning rejectionSentAt
-  `).firstOrThrow().rejectionSentAt;
+  `.firstOrThrow().rejectionSentAt;
 }

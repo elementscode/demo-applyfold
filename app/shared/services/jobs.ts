@@ -1,4 +1,4 @@
-import { sql } from "@elements/app";
+import { db } from "@elements/app";
 
 export interface Job {
   id: string;
@@ -17,12 +17,12 @@ export interface TeamJobs {
 }
 
 export function listOpenJobs(): Job[] {
-  return sql<Job>(`
+  return db.query<Job>`
     select id, createdAt, title, team, location, description, question, status
       from jobs
      where status = 'open'
      order by team, title
-  `).all();
+  `.all();
 }
 
 export function groupByTeam(jobs: Job[]): TeamJobs[] {
@@ -43,9 +43,9 @@ export function groupByTeam(jobs: Job[]): TeamJobs[] {
 }
 
 export function getJob(id: string): Job {
-  return sql<Job>(`
+  return db.query<Job>`
     select id, createdAt, title, team, location, description, question, status
       from jobs
      where id = ${id}
-  `).firstOrThrow("job not found");
+  `.firstOrThrow("job not found");
 }

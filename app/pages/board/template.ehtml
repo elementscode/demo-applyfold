@@ -6,7 +6,7 @@ import { Avatar } from "@elements/ui/avatar";
 import { Badge } from "@elements/ui/badge";
 import { Button } from "@elements/ui/button";
 import { Empty } from "@elements/ui/empty";
-import { LiveTable, LiveView, sql, ForbiddenError, ValidationError } from "@elements/app";
+import { LiveTable, LiveView, ForbiddenError, ValidationError, db, sql } from "@elements/app";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { HiringLayout } from "#app/shared/templates/hiring-layout";
 import { RejectPrompt, RejectPromptState, emptyRejectPrompt } from "#app/shared/templates/reject-prompt";
@@ -30,7 +30,7 @@ export interface Card {
 }
 
 function selectCards(jobId: string, id?: string) {
-  return sql<Card>(`
+  return sql`
     select a.id, a.jobId, a.name, a.email, a.stage::text as stage,
            a.createdAt, a.movedAt, a.rejectionSentAt,
            (select count(*)::int from scorecards s where s.applicationId = a.id) as scoreCount,
@@ -42,7 +42,7 @@ function selectCards(jobId: string, id?: string) {
       from applications a
      where a.jobId = ${jobId}
        and (${id ?? null}::uuid is null or a.id = ${id ?? null}::uuid)
-  `);
+  `;
 }
 
 // The applications trigger notifies the table's channel: a new application
@@ -62,13 +62,13 @@ export let applications: LiveTable<Card> = new LiveTable<Card>({
       throw new ValidationError("Unknown stage.");
     }
 
-    sql(`
+    db.query`
       update applications
          set stage = ${item.stage}, movedAt = now()
        where id = ${item.id} and jobId = ${item.jobId} and stage <> ${item.stage}
-    `);
+    `;
 
-    return selectCards(item.jobId, item.id).firstOrThrow("candidate not found");
+    return db.query<Card>(selectCards(item.jobId, item.id)).firstOrThrow("candidate not found");
   },
 
   delete: () => {
