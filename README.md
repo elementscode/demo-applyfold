@@ -1,12 +1,10 @@
 ![Applicant tracking with a pipeline board, built by Claude Code on Elements: the Senior Backend Engineer pipeline board with candidates across applied, screen, interview, offer, hired and rejected, a new application just arrived, and scorecard averages.](https://elements.dev/demos/01a0f3be-aac0-7295-8f51-ea54afb37bfb/poster?v=5cdfe60df4dd)
 
-# Applicant tracking with a pipeline board, built by Claude Code on Elements
+# Build your own applicant tracking system
 
-> Applyfold is a full-stack app built with Claude Code on Elements.
+This repo is an finished applicant tracking system, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
 
-A careers page with PDF resume uploads, a drag-and-drop pipeline board for each job, and interview scorecards, all live.
-
-Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0f3be-aac0-7295-8f51-ea54afb37bfb) has the prompt that built this app.
+A careers page with PDF resume uploads, a drag-and-drop pipeline board for each job, and interview scorecards, all live. The [demo page](https://elements.dev/demos/01a0f3be-aac0-7295-8f51-ea54afb37bfb) has the prompt that built this app. The source is MIT licensed.
 
 ## Run it on your machine
 
